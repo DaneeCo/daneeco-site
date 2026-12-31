@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landing Space demo</title><meta name="robots" content="noindex"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Ccircle cx='20' cy='10' r='10' fill='%23274946'/%3E%3Ccircle cx='10' cy='10' r='10' fill='%23f0b429'/%3E%3Cpath d='M15 1.34a10 10 0 0 1 0 17.32a10 10 0 0 1 0-17.32' fill='%23d71e3d'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: near-black panels floating on a patterned field. Flat colour blocks, condensed display type, mono copy. */
+:root{
+  --field:#efe5d0; --pattern:#e2d5b8;
+  --panel:#1b1917; --panel2:#262320; --edge:#393430;
+  --ink:#1b1917; --paper:#f7f2e7; --mute:#a39c92;
+  --gold:#eda634; --green:#2f7a4e; --crimson:#bb3450; --sand:#f2d79b;
+  --display:"Anton",Impact,sans-serif;
+  --mono:"DM Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --field:#12150f; --pattern:#1b1f16;
+    --panel:#1b1917; --panel2:#262320; --edge:#403a35;
+    --ink:#f7f2e7; --paper:#f7f2e7; --mute:#9a938a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --field:#12150f; --pattern:#1b1f16;
+  --panel:#1b1917; --panel2:#262320; --edge:#403a35;
+  --ink:#f7f2e7; --paper:#f7f2e7; --mute:#9a938a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; color:var(--ink); font-family:var(--mono); font-size:14px; line-height:1.5;
+  background-color:var(--field);
+  background-image:
+    repeating-linear-gradient(68deg, transparent 0 78px, var(--pattern) 78px 86px),
+    repeating-linear-gradient(-21deg, transparent 0 104px, var(--pattern) 104px 111px);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1060px; margin:0 auto; padding:16px 14px 90px}
+button{font-family:var(--mono); cursor:pointer}
+
+/* header */
+.bar{
+  background:var(--panel); border-radius:4px; padding:13px 18px; margin-bottom:12px;
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+}
+.logo{
+  font-family:var(--display); color:var(--gold); font-size:25px; letter-spacing:.055em;
+  text-transform:uppercase; line-height:1;
+}
+.bar .sp{flex:1 1 auto}
+.seg{display:inline-flex; gap:3px}
+.seg button{
+  background:transparent; border:1px solid var(--edge); color:var(--mute);
+  font-size:11px; letter-spacing:.09em; text-transform:uppercase; padding:7px 12px; border-radius:2px;
+}
+.seg button[aria-pressed="true"]{background:var(--gold); border-color:var(--gold); color:var(--panel); font-weight:500}
+.link{background:transparent; border:0; color:var(--mute); font-size:11px; letter-spacing:.09em; text-transform:uppercase; padding:7px 4px}
+.link:hover{color:var(--gold)}
+.link.hidden{display:none}
+
+/* capture */
+.cap{
+  background:var(--panel); border-radius:4px; padding:16px 18px 18px; margin-bottom:12px;
+}
+.cap h2{
+  font-family:var(--display); color:var(--paper); font-size:clamp(23px,4.4vw,32px);
+  letter-spacing:.03em; text-transform:uppercase; margin:0 0 12px; line-height:1;
+}
+.capline{display:flex; gap:8px; align-items:stretch}
+#cap{
+  flex:1 1 auto; min-width:0; background:var(--panel2); border:2px solid var(--edge);
+  border-radius:3px; color:var(--paper); font-family:var(--mono); font-size:15px; padding:13px 14px; outline:0;
+}
+#cap:focus{border-color:var(--gold)}
+#cap::placeholder{color:#6f6862}
+.cap.flash #cap{border-color:var(--green)}
+.go{
+  background:var(--gold); border:0; border-radius:3px; color:var(--panel); font-weight:500;
+  font-size:12px; letter-spacing:.1em; text-transform:uppercase; padding:0 20px; white-space:nowrap;
+}
+.mic{
+  background:var(--panel2); border:2px solid var(--edge); border-radius:3px; color:var(--mute);
+  font-size:11px; letter-spacing:.09em; text-transform:uppercase; padding:0 14px;
+}
+.mic[data-on="1"]{background:var(--crimson); border-color:var(--crimson); color:#fff}
+.mic[hidden]{display:none}
+.note{color:var(--mute); font-size:11.5px; margin:9px 0 0; min-height:15px; letter-spacing:.03em}
+
+/* scoreboard */
+.score{display:grid; grid-template-columns:2fr 1fr 1fr; gap:10px; margin-bottom:12px}
+.tile{background:var(--panel); border-radius:4px; padding:15px 17px}
+.tile.hero{background:var(--gold)}
+.tile .k{
+  font-size:10.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--mute); margin-bottom:5px;
+}
+.tile.hero .k{color:#7a5410}
+.tile .v{
+  font-family:var(--display); font-size:clamp(32px,7vw,52px); line-height:.88; color:var(--paper);
+  letter-spacing:.01em;
+}
+.tile.hero .v{color:var(--panel)}
+.tile .sub{font-size:11px; color:var(--mute); margin-top:7px; letter-spacing:.03em}
+.tile.hero .sub{color:#7a5410}
+.split{display:flex; gap:12px; flex-wrap:wrap; margin-top:8px}
+.split b{font-family:var(--mono); font-weight:500; color:var(--panel)}
+
+/* week strip */
+.week{display:flex; gap:4px; margin-top:9px; align-items:flex-end; height:26px}
+.week i{flex:1 1 0; background:var(--edge); border-radius:1px; min-height:3px; display:block}
+.week i.on{background:var(--green)}
+.tile.hero .week i{background:#d59526}
+.tile.hero .week i.on{background:var(--panel)}
+
+/* lanes */
+.lanes{display:grid; grid-template-columns:repeat(auto-fit,minmax(248px,1fr)); gap:12px; margin-bottom:12px}
+.lane{
+  background:var(--panel); border:0; border-radius:4px; padding:0; overflow:hidden;
+  text-align:left; display:block; width:100%; color:inherit;
+}
+.lane:hover .blk{filter:brightness(1.08)}
+.blk{
+  height:118px; display:grid; place-items:center; transition:filter .15s;
+}
+.blk svg{width:60px; height:60px; display:block}
+.lane .body{padding:15px 17px 18px}
+.lane h3{
+  font-family:var(--display); font-size:27px; letter-spacing:.035em; text-transform:uppercase;
+  color:var(--paper); margin:0 0 3px; line-height:1;
+}
+.lane .n{font-size:11.5px; color:var(--mute); letter-spacing:.05em}
+.lane .n b{color:var(--gold); font-weight:500}
+
+/* list panel */
+.panel{background:var(--panel); border-radius:4px; padding:16px 18px 20px; margin-bottom:12px}
+.panel-h{display:flex; align-items:baseline; gap:12px; margin-bottom:14px; flex-wrap:wrap}
+.panel-h h2{
+  font-family:var(--display); font-size:clamp(22px,4vw,30px); letter-spacing:.035em;
+  text-transform:uppercase; color:var(--paper); margin:0; line-height:1;
+}
+.panel-h .c{font-size:11px; color:var(--mute); letter-spacing:.08em; text-transform:uppercase}
+.rows{display:flex; flex-direction:column; gap:7px}
+.row{
+  background:var(--panel2); border-radius:3px; border-left:4px solid var(--mute);
+  padding:11px 12px; display:flex; gap:11px; align-items:flex-start;
+  animation:in .2s ease-out;
+}
+@keyframes in{from{opacity:0; transform:translateY(-5px)} to{opacity:1; transform:none}}
+.row.go-away{animation:out .26s ease-in forwards}
+@keyframes out{to{opacity:0; transform:translateX(26px)}}
+@media (prefers-reduced-motion:reduce){ .row,.row.go-away{animation:none} .row.go-away{opacity:0} }
+.box{
+  flex:none; width:21px; height:21px; margin-top:1px; border:2px solid var(--edge);
+  background:transparent; border-radius:3px; color:transparent; font-size:12px; line-height:1;
+  display:grid; place-items:center; padding:0;
+}
+.box:hover{border-color:var(--green); color:var(--green)}
+.row .tx{flex:1 1 auto; min-width:0; color:var(--paper); font-size:14px; overflow-wrap:break-word}
+.row .mt{font-size:10.5px; color:var(--mute); margin-top:4px; letter-spacing:.04em}
+.row .acts{display:flex; gap:3px; flex:none}
+.row .acts button{
+  background:transparent; border:0; color:var(--mute); font-size:10px; letter-spacing:.07em;
+  text-transform:uppercase; padding:4px 6px; border-radius:2px;
+}
+.row .acts button:hover{color:var(--gold); background:var(--panel)}
+.none{color:var(--mute); font-size:12.5px; letter-spacing:.04em; padding:3px 1px}
+
+/* cleared shelf */
+.cleared .row{border-left-color:var(--green); opacity:.72}
+.cleared .row .tx{text-decoration:line-through; text-decoration-color:var(--mute)}
+
+/* focus */
+.focus .big{background:var(--panel); border-radius:4px; overflow:hidden; margin-bottom:12px}
+.focus .big .strip{height:9px}
+.focus .big .inner{padding:26px 22px 22px}
+.focus .lane-name{font-size:10.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--mute)}
+.focus .bt{
+  font-family:var(--display); font-size:clamp(25px,5.4vw,40px); line-height:1.06; color:var(--paper);
+  letter-spacing:.02em; text-transform:uppercase; margin:10px 0 7px; overflow-wrap:break-word;
+}
+.focus .bm{font-size:11.5px; color:var(--mute); margin:0; letter-spacing:.04em}
+.focus .fa{display:flex; gap:7px; margin-top:22px; flex-wrap:wrap}
+.focus .fa button{
+  border:2px solid var(--edge); background:transparent; color:var(--mute); border-radius:3px;
+  padding:13px 16px; font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:500;
+}
+.focus .fa .done{background:var(--green); border-color:var(--green); color:#fff; flex:1 1 150px}
+.focus .fa button:hover{color:var(--paper)}
+
+.toast{
+  position:fixed; left:50%; bottom:20px; transform:translateX(-50%) translateY(10px);
+  background:var(--gold); color:var(--panel); padding:11px 20px; border-radius:3px;
+  font-size:11.5px; font-weight:500; letter-spacing:.1em; text-transform:uppercase;
+  opacity:0; pointer-events:none; transition:opacity .16s, transform .16s; z-index:70; max-width:90vw;
+}
+.toast.on{opacity:1; transform:translateX(-50%)}
+.foot a{color:inherit}
+.foot{color:var(--ink); font-size:13px; line-height:1.7; letter-spacing:.04em; margin-top:18px; text-align:center}
+.hidden{display:none !important}
+@media (max-width:620px){
+  .wrap{padding:12px 10px 80px}
+  .score{grid-template-columns:1fr 1fr}
+  .tile.hero{grid-column:1 / -1}
+  .lanes{grid-template-columns:1fr}
+  .blk{height:92px}
+}
+
+/* polish: true font weights, sentence-case labels, 4px spacing, colour only where it means a lane */
+h2,h3{font-weight:400}
+.wrap{padding:16px 16px 80px}
+.bar{padding:12px 20px; gap:16px}
+.logo{font-size:24px}
+.seg{gap:4px}
+.seg button,.link,.go,.focus .fa button,.toast,.row .acts button{text-transform:none; letter-spacing:0; font-size:13px}
+.seg button{height:36px; padding:0 12px}
+.link{height:36px; padding:0 8px}
+.cap,.panel{padding:20px}
+.cap h2{margin-bottom:12px}
+#cap{height:48px; padding:0 16px; font-size:16px}
+#cap::placeholder{color:#958d84}
+.go{font-size:14px}
+.note{font-size:13px; line-height:20px; margin-top:8px; letter-spacing:0}
+.score,.lanes{gap:12px}
+.tile{padding:16px 20px; display:flex; flex-direction:column}
+.tile .k,.focus .lane-name,.panel-h .c,.row .mt,.lane .n,.none,.tile .sub,.focus .bm{text-transform:none; letter-spacing:0; font-size:13px; line-height:20px}
+.tile .k{margin-bottom:8px}
+.tile .v{line-height:1; font-variant-numeric:tabular-nums}
+.tile .sub{margin-top:8px}
+.tile.hero .k,.tile.hero .sub{color:#46300a}
+.week{height:32px; margin-top:12px}
+.days{display:flex; gap:4px; margin-top:4px; font-size:12px; line-height:16px; color:#46300a}
+.days span{flex:1 1 0; text-align:center}
+.days .today{color:var(--panel); font-weight:500}
+.lane .body{padding:16px 20px 20px}
+.lane h3{font-size:28px; margin-bottom:4px}
+.lane:hover .blk{filter:none}
+.lane:hover{background:var(--panel2)}
+.lane{transition:background-color .15s cubic-bezier(.2,.8,.2,1)}
+.panel-h{margin-bottom:16px}
+.panel-h .link{margin-left:-8px}
+.rows{gap:4px}
+.row{border-left:0; padding:12px; gap:12px}
+.box{width:24px; height:24px; margin-top:0}
+.row .tx{line-height:24px}
+.row .mt{margin-top:0}
+.row .acts button{padding:4px 8px}
+.cleared .row{opacity:1}
+.cleared .row .tx{text-decoration:none; color:var(--mute)}
+.cleared .row .tx>div:first-child{text-decoration:line-through; text-decoration-color:#6f6862}
+.cleared .box{background:var(--green); border-color:var(--green); color:#fff}
+.focus .big .strip{height:8px}
+.focus .big .inner{padding:24px 20px 20px}
+.focus .bt{margin:8px 0}
+.focus .fa{gap:8px; margin-top:24px}
+.focus .fa button{height:44px; padding:0 16px; font-size:14px}
+.toast{padding:12px 20px}
+.foot{letter-spacing:0; margin-top:24px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+.seg button[aria-pressed="true"]:focus-visible,.go:focus-visible{outline-color:var(--paper)}
+@media (max-width:620px){
+  .wrap{padding:12px 12px 80px}
+  .row{flex-wrap:wrap}
+  .row .tx{flex:1 1 0}
+  .row .acts{width:100%; padding-left:28px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="bar">
+    <div class="logo">Landing Space</div>
+    <div class="sp"></div>
+    <div class="seg" role="group" aria-label="View">
+      <button id="vHome" aria-pressed="true">Board</button>
+      <button id="vFocus" aria-pressed="false">One thing</button>
+    </div>
+    <button class="link" id="reset">Start over</button>
+  </div>
+
+  <div class="cap" id="capBox">
+    <h2>Drop it here</h2>
+    <div class="capline">
+      <input id="cap" type="text" autocomplete="off" aria-label="Add something"
+             placeholder="oat milk / call the plumber / pick a date for the trip">
+      <button class="go" id="add">Drop</button>
+    </div>
+    <p class="note" id="note">Try it: type a few things with a slash between them.</p>
+  </div>
+
+  <div class="score" id="score"></div>
+
+  <section id="home">
+    <div class="lanes" id="lanes"></div>
+    <div class="panel cleared" id="clearedPanel"></div>
+  </section>
+
+  <section id="laneView" class="hidden"></section>
+  <section id="focus" class="focus hidden"></section>
+
+  <p class="foot" id="foot">A demo with an invented couple. Nothing you type is saved or sent. In the real one, Claude does the sorting.<br>Built by <a href="https://daneeco.com">Danee Co</a></p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* Three lanes, chosen because each one changes what you do next.
+     Someday and Waiting are snoozes on a card, not columns. */
+  const LANES = [
+    {id:"do",     name:"Do",     blurb:"one of you, on your own", color:"var(--sand)",    ink:"#1b1917"},
+    {id:"decide", name:"Decide", blurb:"needs both of you",       color:"var(--crimson)", ink:"#fff"},
+    {id:"store",  name:"Store",  blurb:"next shop run",           color:"var(--green)",   ink:"#fff"}
+  ];
+  const IDS = LANES.map(l => l.id);
+  const L = id => LANES.find(l => l.id === id) || LANES[0];
+
+  /* old lanes from the first version map forward */
+  const MIGRATE = {house:"do", trips:"do", someday:"do"};
+  const lane = v => IDS.includes(v) ? v : (MIGRATE[v] || "do");
+
+  const STORE_W = ["milk","eggs","bread","butter","cheese","coffee","tea","oat","yogurt","chicken","beef","fish",
+    "rice","pasta","flour","sugar","salt","pepper","onion","garlic","tomato","lemon","lime","apple","banana","berries",
+    "wine","beer","water","snack","paper towel","toilet paper","detergent","soap","shampoo","trash bag","foil",
+    "ziploc","honey","olive oil","grocery","groceries","target","costco","trader","safeway","creatine","pick up"];
+  const DECIDE_W = ["decide","should we","do we want","pick a","choose"," vs ","budget","talk about","discuss","agree","figure out together"];
+  function guess(t){
+    const s = " " + t.toLowerCase() + " ";
+    if (STORE_W.some(w => s.includes(w))) return "store";
+    if (DECIDE_W.some(w => s.includes(w))) return "decide";
+    return "do";
+  }
+
+  const ICONS = {
+    do:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8 22 24 9l16 13" stroke="#1b1917" stroke-width="4" stroke-linejoin="round"/><path d="M12 22v16h24V22" stroke="#1b1917" stroke-width="4" stroke-linejoin="round"/><path d="M20 38v-9h8v9" stroke="#1b1917" stroke-width="4" stroke-linejoin="round"/></svg>',
+    decide:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M6 10h21v15H14l-8 6V10Z" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M42 20v15l-7-5h-9" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>',
+    store:'<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 9h6l5 21h20" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 15h29l-4 11H16" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cx="19" cy="38" r="3" fill="#fff"/><circle cx="34" cy="38" r="3" fill="#fff"/></svg>'
+  };
+
+  const $ = i => document.getElementById(i);
+  const el = {
+    cap:$("cap"), capBox:$("capBox"), add:$("add"), note:$("note"),
+    score:$("score"), home:$("home"), lanes:$("lanes"), clearedPanel:$("clearedPanel"),
+    laneView:$("laneView"), focus:$("focus"), toast:$("toast"), foot:$("foot"),
+    reset:$("reset"), vHome:$("vHome"), vFocus:$("vFocus")
+  };
+
+  let me="maya";
+  let items=[], ready=true, view="home", openLane=null;
+
+  /* An invented couple. */
+  const NAME_ME    = () => "Maya";
+  const NAME_OTHER = () => "Theo";
+  const nameFor = by => !by ? "" : (by === me ? NAME_ME() : NAME_OTHER());
+
+  let tt=null;
+  function toast(m){
+    el.toast.textContent = m; el.toast.classList.add("on");
+    clearTimeout(tt); tt = setTimeout(() => el.toast.classList.remove("on"), 1800);
+  }
+  const DAY = 86400000;
+  function dayKey(ms){ const d=new Date(ms); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+  function weekStart(){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-d.getDay()); return d.getTime(); }
+  function ago(ms){
+    const n = Math.floor((Date.now()-ms)/DAY);
+    if (n<=0) return "today"; if (n===1) return "yesterday";
+    if (n<14) return n+" days ago"; return Math.floor(n/7)+" weeks ago";
+  }
+  function newId(){
+    try{ if(crypto&&crypto.randomUUID) return crypto.randomUUID().replace(/-/g,"").slice(0,20); }catch(e){}
+    return "i"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  }
+
+  const asleep = it => it.snoozeUntil && it.snoozeUntil > Date.now();
+  const live   = () => items.filter(i => i.state !== "done" && !asleep(i));
+  const inLane = id => live().filter(i => lane(i.lane) === id).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const doneThisWeek = () => items.filter(i => i.state==="done" && i.doneAt && i.doneAt >= weekStart())
+                                  .sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+
+  function setView(v, laneId){
+    view = v; openLane = laneId || null;
+    el.vHome.setAttribute("aria-pressed", String(v==="home"));
+    el.vFocus.setAttribute("aria-pressed", String(v==="focus"));
+    el.home.classList.toggle("hidden", v!=="home");
+    el.laneView.classList.toggle("hidden", v!=="lane");
+    el.focus.classList.toggle("hidden", v!=="focus");
+    render();
+  }
+  el.vHome.addEventListener("click", () => setView("home"));
+  el.vFocus.addEventListener("click", () => setView("focus"));
+
+  /* ---------- render ---------- */
+  function render(){
+    renderScore();
+    if (view==="home"){ renderLanes(); renderCleared(); }
+    else if (view==="lane") renderLane();
+    else renderFocus();
+  }
+
+  function tile(k, v, sub, hero){
+    const d=document.createElement("div"); d.className="tile"+(hero?" hero":"");
+    const a=document.createElement("div"); a.className="k"; a.textContent=k;
+    const b=document.createElement("div"); b.className="v"; b.textContent=String(v);
+    d.append(a,b);
+    if (sub){ const c=document.createElement("div"); c.className="sub"; c.textContent=sub; d.appendChild(c); }
+    return d;
+  }
+
+  function renderScore(){
+    el.score.textContent="";
+    const wk = doneThisWeek();
+    const allTime = items.filter(i=>i.state==="done").length;
+
+    const hero = tile("Cleared this week", wk.length, "", true);
+    const sp = document.createElement("div"); sp.className="sub split";
+    const mine = wk.filter(i=>i.by===me).length, theirs = wk.length-mine;
+    const s1=document.createElement("span"); s1.textContent=NAME_ME()+" ";
+    const b1=document.createElement("b"); b1.textContent=String(mine); s1.appendChild(b1);
+    const s2=document.createElement("span"); s2.textContent=NAME_OTHER()+" ";
+    const b2=document.createElement("b"); b2.textContent=String(theirs); s2.appendChild(b2);
+    sp.append(s1,s2); hero.appendChild(sp);
+
+    const strip=document.createElement("div"); strip.className="week";
+    const counts=[];
+    for(let i=6;i>=0;i--){ const k=dayKey(Date.now()-i*DAY); counts.push(wk.filter(x=>dayKey(x.doneAt)===k).length); }
+    const max=Math.max(1,...counts);
+    counts.forEach(c=>{ const b=document.createElement("i"); b.style.height=Math.round(3+(c/max)*23)+"px"; if(c) b.classList.add("on"); strip.appendChild(b); });
+    hero.appendChild(strip);
+    const days=document.createElement("div"); days.className="days";
+    for(let i=6;i>=0;i--){ const d=document.createElement("span"); d.textContent=new Date(Date.now()-i*DAY).toLocaleDateString("en-US",{weekday:"short"}); if(!i) d.className="today"; days.appendChild(d); }
+    hero.appendChild(days);
+
+    el.score.append(hero, tile("On the board", live().length, ""), tile("All time", allTime, "only goes up"));
+  }
+
+  function renderLanes(){
+    el.lanes.textContent="";
+    LANES.forEach(Ln=>{
+      const n = inLane(Ln.id).length;
+      const b=document.createElement("button"); b.className="lane"; b.type="button";
+      const blk=document.createElement("div"); blk.className="blk"; blk.style.background=Ln.color;
+      blk.innerHTML = ICONS[Ln.id];
+      const body=document.createElement("div"); body.className="body";
+      const h=document.createElement("h3"); h.textContent=Ln.name;
+      const p=document.createElement("div"); p.className="n";
+      const strong=document.createElement("b"); strong.textContent=String(n);
+      p.append(strong, document.createTextNode(" waiting · "+Ln.blurb));
+      body.append(h,p); b.append(blk,body);
+      b.addEventListener("click", ()=>setView("lane", Ln.id));
+      el.lanes.appendChild(b);
+    });
+  }
+
+  function rowNode(it, done){
+    const r=document.createElement("div"); r.className="row";
+    const Ln=L(lane(it.lane));
+    
+
+    const box=document.createElement("button"); box.className="box"; if(!done) box.style.borderColor=Ln.color; box.textContent="✓";
+    box.setAttribute("aria-label", done?"Put back":"Mark done");
+    box.addEventListener("click", ()=> done ? reopen(it) : complete(it, r));
+
+    const tx=document.createElement("div"); tx.className="tx";
+    const t=document.createElement("div"); t.textContent=it.text;
+    const m=document.createElement("div"); m.className="mt";
+    const who=nameFor(it.by);
+    m.textContent = done
+      ? (who?who+" · ":"")+(it.doneAt?ago(it.doneAt):"")
+      : (who?who+" · ":"")+(it.createdAt?ago(it.createdAt):"");
+    tx.append(t,m);
+    r.append(box,tx);
+
+    if (!done){
+      const acts=document.createElement("div"); acts.className="acts";
+      const w=document.createElement("button"); w.textContent="Wait"; w.title="Hide for a week";
+      w.addEventListener("click", ()=>snooze(it, 7, "Back in a week"));
+      const s=document.createElement("button"); s.textContent="Someday"; s.title="Hide for three months";
+      s.addEventListener("click", ()=>snooze(it, 90, "On the someday shelf"));
+      const x=document.createElement("button"); x.textContent="×"; x.title="Remove";
+      x.addEventListener("click", ()=>remove(it, r));
+      acts.append(w,s,x); r.appendChild(acts);
+    }
+    return r;
+  }
+
+  function renderLane(){
+    el.laneView.textContent="";
+    const Ln=L(openLane); const list=inLane(Ln.id);
+    const p=document.createElement("div"); p.className="panel";
+    const h=document.createElement("div"); h.className="panel-h";
+    const back=document.createElement("button"); back.className="link"; back.textContent="‹ Board";
+    back.addEventListener("click", ()=>setView("home"));
+    const h2=document.createElement("h2"); h2.textContent=Ln.name;
+    const c=document.createElement("span"); c.className="c"; c.textContent=list.length+" waiting · "+Ln.blurb;
+    h.append(back,h2,c);
+    const rows=document.createElement("div"); rows.className="rows";
+    if(!list.length){ const n=document.createElement("div"); n.className="none"; n.textContent="Nothing here. Good."; rows.appendChild(n); }
+    else list.forEach(it=>rows.appendChild(rowNode(it,false)));
+    p.append(h,rows); el.laneView.appendChild(p);
+  }
+
+  function renderCleared(){
+    el.clearedPanel.textContent="";
+    const wk=doneThisWeek();
+    const h=document.createElement("div"); h.className="panel-h";
+    const h2=document.createElement("h2"); h2.textContent="Cleared";
+    const c=document.createElement("span"); c.className="c"; c.textContent="this week, both of you";
+    h.append(h2,c);
+    const rows=document.createElement("div"); rows.className="rows";
+    if(!wk.length){ const n=document.createElement("div"); n.className="none"; n.textContent="Nothing yet this week. It resets Sunday."; rows.appendChild(n); }
+    else wk.slice(0,12).forEach(it=>rows.appendChild(rowNode(it,true)));
+    el.clearedPanel.append(h,rows);
+  }
+
+  function renderFocus(){
+    el.focus.textContent="";
+    const q=live().sort((a,b)=>{
+      const o={decide:0,store:1,do:2};
+      const d=o[lane(a.lane)]-o[lane(b.lane)];
+      return d!==0?d:(a.createdAt||0)-(b.createdAt||0);
+    });
+    if(!q.length){
+      const p=document.createElement("div"); p.className="panel";
+      const h2=document.createElement("h2"); h2.style.fontFamily="var(--display)";
+      h2.style.cssText="font-family:var(--display);font-size:30px;letter-spacing:.035em;text-transform:uppercase;color:var(--paper);margin:0 0 6px;line-height:1";
+      h2.textContent = ready ? "Board's clear" : "Loading";
+      const s=document.createElement("div"); s.className="none";
+      s.textContent = ready ? "Drop something in when it hits you." : "";
+      p.append(h2,s); el.focus.appendChild(p); return;
+    }
+    const it=q[0], Ln=L(lane(it.lane));
+    const big=document.createElement("div"); big.className="big";
+    const strip=document.createElement("div"); strip.className="strip"; strip.style.background=Ln.color;
+    const inner=document.createElement("div"); inner.className="inner";
+    const ln=document.createElement("div"); ln.className="lane-name"; ln.textContent=Ln.name+" · "+Ln.blurb;
+    const bt=document.createElement("div"); bt.className="bt"; bt.textContent=it.text;
+    const bm=document.createElement("p"); bm.className="bm";
+    const who=nameFor(it.by);
+    bm.textContent=(who?who+" added this, ":"")+(it.createdAt?ago(it.createdAt):"");
+    const fa=document.createElement("div"); fa.className="fa";
+    const bd=document.createElement("button"); bd.className="done"; bd.textContent="Done";
+    bd.addEventListener("click",()=>complete(it,big));
+    const bw=document.createElement("button"); bw.textContent="Wait a week";
+    bw.addEventListener("click",()=>snooze(it,7,"Back in a week"));
+    const bs=document.createElement("button"); bs.textContent="Someday";
+    bs.addEventListener("click",()=>snooze(it,90,"On the someday shelf"));
+    fa.append(bd,bw,bs);
+    inner.append(ln,bt,bm,fa); big.append(strip,inner); el.focus.appendChild(big);
+
+    const rest=q.slice(1,4);
+    if(rest.length){
+      const p=document.createElement("div"); p.className="panel";
+      const h=document.createElement("div"); h.className="panel-h";
+      const h2=document.createElement("h2"); h2.textContent="Next up";
+      h.appendChild(h2);
+      const rows=document.createElement("div"); rows.className="rows";
+      rest.forEach(r=>{
+        const row=document.createElement("div"); row.className="row";
+        row.style.borderLeftColor=L(lane(r.lane)).color;
+        const tx=document.createElement("div"); tx.className="tx"; tx.textContent=r.text;
+        row.appendChild(tx); rows.appendChild(row);
+      });
+      p.append(h,rows); el.focus.appendChild(p);
+    }
+  }
+
+  /* ---------- writes ---------- */
+  function upsert(it){ const i=items.findIndex(x=>x.id===it.id); if(i===-1) items.push(it); else items[i]=it; }
+  async function save(it){ upsert(it); render(); }
+  async function complete(it,node){
+    if(node) node.classList.add("go-away");
+    await save(Object.assign({},it,{state:"done",doneAt:Date.now(),snoozeUntil:null}));
+    const n=doneThisWeek().length;
+    toast(n===1?"First one this week":"That's "+n+" this week");
+  }
+  async function reopen(it){ await save(Object.assign({},it,{state:"open",doneAt:null})); toast("Back on the board"); }
+  async function snooze(it,days,msg){ await save(Object.assign({},it,{snoozeUntil:Date.now()+days*DAY})); toast(msg); }
+  async function remove(it,node){
+    if(node) node.classList.add("go-away");
+    items=items.filter(x=>x.id!==it.id); render();
+  }
+
+  /* ---------- capture ---------- */
+  function mk(text,ln){
+    return {id:newId(), text:String(text).slice(0,400), lane:IDS.includes(ln)?ln:guess(text),
+            by:me||null, state:"open", createdAt:Date.now(), doneAt:null, snoozeUntil:null};
+  }
+  /* The real app asks Claude to split and sort. The demo uses slashes, commas and keywords. */
+  function drop(){
+    const raw=el.cap.value.trim(); if(!raw){ el.cap.focus(); return; }
+    el.cap.value="";
+    el.capBox.classList.add("flash"); setTimeout(()=>el.capBox.classList.remove("flash"),300);
+    const made=raw.split(/[\/,;\n]+/).map(t=>t.trim()).filter(Boolean).slice(0,8).map(t=>mk(t,null));
+    if(!made.length) return;
+    made.forEach(upsert); render(); el.cap.focus();
+    el.note.textContent = made.map(it=>it.text.slice(0,40)+" went to "+L(it.lane).name).join(". ")+".";
+    toast(made.length>1 ? "Split into "+made.length : "Filed under "+L(made[0].lane).name);
+  }
+  el.add.addEventListener("click", drop);
+  el.cap.addEventListener("keydown", e=>{ if(e.key==="Enter") drop(); });
+
+  /* ---------- sample board ---------- */
+  function seed(){
+    const now=Date.now(), wk=weekStart();
+    const open=[["book the oil change","do","maya",3],["hang the hallway mirror","do","theo",5],["return the extra throw pillows","do","maya",1],
+      ["pick a weekend for the cabin","decide","maya",4],["who hosts dinner in march","decide","theo",2],["set a budget for the couch","decide","maya",6],
+      ["oat milk","store","theo",0],["coffee beans","store","maya",1],["paper towels","store","theo",1]];
+    const done=[["schedule the furnace check","do","theo",.95],["cancel the streaming plan we never use","do","maya",.8],["groceries for sunday dinner","store","maya",.55],
+      ["fix the squeaky closet door","do","theo",.4],["choose a dog sitter","decide","theo",.15]];
+    items=open.map(([text,lane,by,d])=>({id:newId(),text,lane,by,state:"open",createdAt:now-d*DAY,doneAt:null,snoozeUntil:null}))
+      .concat(done.map(([text,lane,by,f])=>({id:newId(),text,lane,by,state:"done",createdAt:wk-DAY,doneAt:wk+(now-wk)*f,snoozeUntil:null})));
+  }
+  el.reset.addEventListener("click",()=>{ seed(); el.note.textContent="Try it: type a few things with a slash between them."; setView("home"); toast("Fresh board"); });
+  seed(); setView("home");
+
+})();
+</script>
+</body>
+</html>

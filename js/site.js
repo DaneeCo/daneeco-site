@@ -1,0 +1,8 @@
+{const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const V=$('.vid video'),B=$('.pz');
+if(V){let held=matchMedia('(prefers-reduced-motion: reduce)').matches;const lab=()=>B.textContent=V.paused?'Play':'Pause';
+if(held){V.autoplay=false;V.pause()}V.onplay=V.onpause=lab;lab();
+B.onclick=()=>{held=!V.paused;held?V.pause():V.play()};
+new IntersectionObserver(e=>{if(held)return;e[0].isIntersecting?V.play().catch(()=>{}):V.pause()}).observe(V)}
+$$('.filt button').forEach(b=>b.onclick=()=>{$$('.filt button').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('#posts .card').forEach(c=>c.hidden=b.dataset.f!=='all'&&c.dataset.k!==b.dataset.f)});
+}

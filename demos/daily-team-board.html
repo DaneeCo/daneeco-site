@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily team board demo</title><meta name="robots" content="noindex"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Ccircle cx='20' cy='10' r='10' fill='%23274946'/%3E%3Ccircle cx='10' cy='10' r='10' fill='%23f0b429'/%3E%3Cpath d='M15 1.34a10 10 0 0 1 0 17.32a10 10 0 0 1 0-17.32' fill='%23d71e3d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<style>
+/* Neutral shell. Each demo brings its own look. */
+:root{color-scheme:light;--ui:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--ink:#222;--mute:#666;--line:#e3e3e3;--white:#fff;--soft:#f6f6f6;--act:#222;--actt:#fff;--ring:#e59500}
+*{box-sizing:border-box;min-width:0;margin:0}html,body{overflow-x:clip}
+body{background:var(--white);color:var(--ink);font:15px/1.5 var(--ui);-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;display:flex;flex-direction:column}#app{flex:1}
+h1,h2,h3{line-height:1.25;overflow-wrap:break-word;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.strip{background:#111;color:#fff;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:8px 20px;min-height:48px}
+.strip b{background:#fff;color:#111;font-weight:600;padding:2px 8px;border-radius:4px}
+#pick{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-left:auto}#pick button{min-height:32px;border:1px solid transparent;background:none;color:#ccc;border-radius:4px;padding:4px 10px}#pick button:hover{color:#fff}#pick [aria-pressed=true]{border-color:#777;color:#fff}#pick:empty{display:none}
+.btn{min-height:40px;padding:8px 16px;border-radius:6px;border:1px solid var(--act);background:var(--act);color:var(--actt);font-weight:500}.btn:hover{filter:brightness(.92)}
+.btn.q{background:none;color:var(--ink);border-color:var(--line)}.btn.q:hover{background:var(--soft);filter:none}.btn:disabled{opacity:.45;cursor:default}
+.mu{color:var(--mute);font-size:14px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:500;color:var(--mute);font-size:14px}.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hi{outline:3px solid var(--ring);outline-offset:3px;border-radius:6px}
+#guide{position:fixed;z-index:9;right:20px;bottom:20px;width:360px;max-width:calc(100vw - 24px);background:#111;color:#fff;border-radius:12px;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+#guide .w{padding:16px 20px}#guide h2{font-size:15px;margin-bottom:4px}#guide p{color:#ddd}#guide .g{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#guide .btn{background:#fff;color:#111;border-color:#fff;min-height:36px;padding:4px 12px;font-size:14px;border-radius:6px}#guide .btn.q{background:none;color:#fff;border-color:#666}#guide .btn.q:hover{background:#333}
+#guide.min{width:auto}#guide.min h2,#guide.min p,#guide.min .x{display:none}#guide.min .g{margin:0}#guide.min .w{padding:8px}
+@media(max-width:820px){button,#pick button,#guide .btn{min-height:44px}#guide{right:0;left:0;bottom:0;width:auto;max-width:none;border-radius:12px 12px 0 0}#guide.min{left:auto;right:12px;bottom:12px;border-radius:12px}main{padding-bottom:236px}.strip{padding:8px 16px}#pick{margin-left:0}}
+
+:root{--fn:Lato,sans-serif;--ink:#1d1c1d;--mute:#616061;--line:#e0e0e0;--soft:#f8f8f8;--act:#007a5a;--aub:#4a154b;--lk:#1264a3;--ring:#e59500}
+#app.board{font:15px/1.47 var(--fn);color:var(--ink);background:var(--aub);display:grid;grid-template:44px minmax(0,1fr)/68px 236px minmax(0,1fr) 372px;height:max(640px,calc(100vh - 48px));flex:none;overflow:hidden}
+.board h1,.board h2,.board h3,.board h4{font-family:var(--fn)}.board b{font-weight:700}.board .btn{font-weight:700;border-radius:8px;min-height:36px;padding:4px 14px}.board .btn.q{border-color:#c4c4c4;background:#fff}
+.tp{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;color:#e6d8e7}.tp div{width:min(620px,60%);background:rgba(255,255,255,.2);border-radius:8px;min-height:28px;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:13px}
+.ra{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:8px;color:#e6d8e7;font-size:11px;font-weight:700}.ra .ws{width:36px;height:36px;border-radius:9px;background:#ffd9a0;color:#6b3d00;display:grid;place-items:center;font-size:16px;font-weight:900;margin-bottom:4px}.ra span{display:grid;justify-items:center;gap:3px}.ra i{width:36px;height:36px;border-radius:9px;display:grid;place-items:center}.ra .on i{background:rgba(255,255,255,.22);color:#fff}
+.sd{background:#5b2a5c;border-radius:8px 0 0 0;color:#e9dbea;padding:0 8px 16px;overflow:auto}.sd strong{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:900;color:#fff;padding:12px 8px}.sd p{font-size:14px;padding:14px 8px 4px;color:#d9c3da}
+.sd button{display:flex;gap:9px;align-items:center;width:100%;text-align:left;border:0;background:none;border-radius:6px;padding:2px 8px;min-height:29px;font-size:15px;color:#e0cde1}.sd button:hover{background:rgba(255,255,255,.12)}.sd .un{color:#fff;font-weight:700}.sd [aria-current]{background:#f9edff!important;color:#39063a;font-weight:700}.sd u{width:18px;text-align:center;text-decoration:none;flex:none;display:grid;place-items:center}.sd .av{width:20px;height:20px;border-radius:4px;font-size:11px}.sd em{margin-left:auto;font-style:normal;background:#cd2553;color:#fff;border-radius:9px;font-size:12px;padding:0 7px;font-weight:700}
+.mid{background:#fff;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;border-right:1px solid var(--line)}
+.hd{padding:10px 20px 0;border-bottom:1px solid var(--line)}.hd .h{display:flex;justify-content:space-between;align-items:center;gap:12px}.hd h1{font-size:18px;font-weight:900}.fp{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;padding:2px 8px 2px 3px;font-size:13px;font-weight:700;color:var(--mute)}.fp .av{width:22px;height:22px;margin-right:-4px;border:2px solid #fff;border-radius:6px;font-size:10px}.fp span:last-child{margin-left:9px}
+.tb{display:flex;gap:4px;margin-top:4px}.tb button{border:0;background:none;padding:6px 10px;min-height:36px;border-bottom:2px solid transparent;color:var(--mute);font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}.tb [aria-selected=true]{color:var(--ink);border-color:#611f69}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:space-between;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line);background:#fff}.dy{display:flex;border:1px solid #c4c4c4;border-radius:8px;overflow:hidden}.dy button{border:0;background:#fff;min-height:34px;padding:4px 13px;border-left:1px solid #ddd;font-size:14px}.dy button:first-child{border:0}.dy [aria-pressed=true]{background:#611f69;color:#fff;font-weight:700}.dy button:disabled{color:#8a8a8a;background:#f6f6f6;cursor:default}.acts{display:flex;gap:8px}
+.sc{overflow:auto;position:relative}
+.av{width:36px;height:36px;border-radius:8px;display:inline-grid;place-items:center;font-size:15px;font-weight:900;flex:none}
+.cv{max-width:720px;margin:0 auto;padding:32px 28px 48px}.cv h2{font-size:32px;font-weight:900;letter-spacing:-.015em;line-height:1.2}.cv h3{font-size:20px;font-weight:900;margin:28px 0 6px}.cv h4{font-size:15px;font-weight:700;margin:14px 0 2px;display:flex}.men{background:#e8f2fa;color:var(--lk);border-radius:4px;padding:1px 5px;font-weight:700}.men.ask{background:#fff0c4;color:#765000}
+.ln{display:flex;gap:10px;align-items:flex-start;width:calc(100% + 16px);margin-left:-8px;text-align:left;border:0;background:none;border-radius:6px;padding:5px 8px;font-weight:400;position:relative}button.ln:hover,.ln[aria-expanded=true]{background:#f3f3f3}.ln .tx{flex:1}
+.bx{width:17px;height:17px;border:1.5px solid #868686;border-radius:4px;flex:none;margin-top:3px;display:grid;place-items:center;color:#fff;font-size:12px;line-height:1}.gn .bx{background:var(--act);border-color:var(--act)}.dot{width:17px;flex:none;text-align:center;margin-top:0}
+.tg{flex:none;font-size:13px;font-weight:700;padding:1px 8px;border-radius:5px;white-space:nowrap}.tg.p{background:#e1effb;color:#0b4c8c}.tg.b{background:#fde3e8;color:#b01c45}.tg.w{background:#fff0c4;color:#765000}.tg.n{background:#d9f0e7;color:#00593f}
+.nw{background:#fff8e1;animation:in .55s ease-out both;animation-delay:calc(var(--k,0)*80ms)}button.nw:hover,.nw[aria-expanded=true]{background:#fff1c4}.gn .tx{text-decoration:line-through;color:var(--mute)}
+@keyframes in{from{opacity:0;transform:translateY(8px);background:#ffe08a}}
+.src{border-left:4px solid #ddd;margin:4px 0 12px 18px;padding:2px 0 2px 12px}.src>p{margin:6px 0}.q1{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;margin:6px 0 10px}.q1 .av{width:24px;height:24px;border-radius:6px;font-size:12px}.q1 small,.mu{color:var(--mute);font-size:13px}.q1 .old{text-decoration:line-through;color:var(--mute)}.lnk{border:0;background:none;color:var(--lk);padding:0;font-size:13px;min-height:24px}.lnk:hover{text-decoration:underline}
+.pk{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.drop{background:#f8f8f8;border-radius:8px;padding:12px 14px;margin-top:18px}.drop form{display:flex;gap:8px;margin-top:8px}.drop input{flex:1;border:1px solid #868686;border-radius:8px;padding:4px 12px;min-height:36px;background:#fff}.drop li{margin:4px 0 0 18px}
+.rd{background:#fff;overflow:auto;height:100%;padding-bottom:220px}.rd .rh{padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}.rd h2{font-size:17px;font-weight:900;display:flex;gap:8px;align-items:center}.app{font-size:10px;font-weight:700;background:#e8e8e8;color:#4c4c4c;border-radius:3px;padding:1px 4px}
+.cnt{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.cnt span{border:1px solid var(--line);border-radius:12px;padding:1px 10px;font-size:13px}
+.ev,.m{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;padding:8px 16px;position:relative}.ev{transition:opacity .3s,background-color .3s}.ev.wait{opacity:.55}.ev.go{background:#fff8e1}.m:hover{background:#f8f8f8}.m.hit{background:#fff8e1}.m small,.ev small{color:var(--mute);font-size:12px;margin-left:4px}
+.pic{width:36px;height:36px;border-radius:8px;display:grid;place-items:center}.pic.mail{background:#e1effb;color:#0b4c8c}.pic.meet{background:#d9f0e7;color:#00593f}.pic.bot{background:#f3e3f5;color:#611f69}.pic.pv{background:#eee;color:#777}
+.re{display:inline-flex;gap:5px;align-items:center;border-radius:12px;background:#e4f4ee;border:1px solid #9bd0bd;font-size:13px;padding:1px 9px;margin-top:5px;color:#00593f}.re.no{background:#f1f1f1;border-color:#ddd;color:var(--mute)}.hid{display:block;height:10px;border-radius:5px;background:#e3e3e3;margin:6px 0;width:88%}.hid+.hid{width:56%}
+.dv{display:flex;align-items:center;gap:0;margin:14px 0 6px;font-size:13px;font-weight:700}.dv:before,.dv:after{content:"";flex:1;height:1px;background:var(--line)}.dv span{border:1px solid var(--line);border-radius:14px;padding:3px 14px}
+.att{border-left:4px solid #ddd;padding-left:12px;margin-top:4px}
+.cp{margin:8px 20px 20px;border:1px solid #868686;border-radius:8px;overflow:hidden}.cp .fm{display:flex;gap:16px;background:#f8f8f8;padding:5px 14px;color:#6b6b6b;font-weight:700;font-size:14px}.cp textarea{display:block;width:100%;border:0;resize:none;min-height:44px;padding:10px 14px;line-height:1.47;background:#fff}.cp textarea.dr{min-height:250px}.cp .g{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:6px 8px 8px 14px}.cp .btn:disabled{background:#ddd;border-color:#ddd;color:#767676;opacity:1}
+.bk{display:none}
+@media(max-width:1240px){#app.board{grid-template-columns:220px minmax(0,1fr) 340px}.ra{display:none}.sd{border-radius:0}}
+@media(max-width:980px){#app.board{grid-template-columns:200px minmax(0,1fr);height:auto;overflow:visible;grid-template-rows:44px auto auto}.sd{grid-row:2/4}.rd{height:auto;padding-bottom:24px}.rd .rh{position:static}.sc{overflow:visible}}
+@media(max-width:820px){#app.board{display:block}.tp{display:none}.sd{display:none}.navon .sd{display:block;padding-bottom:40px}.navon .mid,.navon .rside{display:none}.sd button{min-height:44px}.mid{border:0}.hd{padding:8px 16px 0;background:var(--aub);color:#fff}.hd .h{justify-content:flex-start}.bk{display:grid;place-items:center;border:0;background:none;width:32px;font-size:24px;margin-left:-8px}.fp{display:none}.tb{background:#fff;margin:8px -16px 0;padding:0 8px}.bar{padding:12px 16px}.dy{width:100%}.dy button{flex:1}.acts{width:100%}.acts .btn{flex:1}.cv{padding:24px 18px}.cv h2{font-size:27px}.rside{border-top:8px solid #f1f1f1}.cp{margin:8px 12px 16px}.pk .btn{flex:1}.lnk{min-height:32px}}
+@media(prefers-reduced-motion:reduce){.nw{animation:none}}
+</style></head><body>
+<header class="strip"><a href="../ai-consulting.html#demos" style="color:inherit;white-space:nowrap">Back to Danee Co</a><b>Demo</b><span>Based on a Slack board I built for a client. Names and details changed for privacy.</span><div id="pick"></div></header>
+<main><section id="app" class="board" aria-label="Demo"></section></main>
+<aside id="guide" aria-label="Walkthrough"></aside>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=n=>(n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US');
+const monday=(()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d})();
+const day=n=>{const d=new Date(monday);d.setDate(d.getDate()+n);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+// Keeps keyboard focus on the same control when the board redraws.
+const redraw=(el,html)=>{const a=document.activeElement,k=a&&el.contains(a)?a.id:'';const p=k&&a.selectionStart!=null&&a.type!=='range'?a.selectionStart:null;el.innerHTML=html;if(k){const b=document.getElementById(k);if(b){b.focus({preventScroll:true});if(p!=null)try{b.setSelectionRange(p,p)}catch{}}}};
+/* The walkthrough. Each step: t title, b what to do, el what to outline, show() does it, done() says it happened, r the result. */
+const Guide={i:0,min:false,steps:[],
+ start(s){this.steps=s;this.i=0;this.draw()},
+ draw(){const s=this.steps[this.i],g=$('#guide'),last=this.i===this.steps.length-1,ok=s.done();g.className=this.min?'min':'';
+  const v=x=>typeof x==='function'?x():x;
+  redraw(g,`<div class="w"><div aria-live="polite"><h2>${esc(v(s.t))}</h2><p>${esc(ok?v(s.r):v(s.b))}</p></div><div class="g">
+  ${this.min?'':`${ok?'':'<button class="btn" id="g-do">Show me</button>'}<button class="btn ${ok?'':'q'} x" id="g-next">${last?'Start over':'Next step'}</button>${this.i?'<button class="btn q x" id="g-back">Back</button>':''}`}
+  <button class="btn q" id="g-min">${this.min?'Open the walkthrough':'Explore on my own'}</button></div></div>`);
+  $$('.hi').forEach(e=>e.classList.remove('hi'));if(!ok&&!this.min){const e=$(v(s.el));e&&e.classList.add('hi')}
+  const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+  on('g-do',()=>{s.show();const e=$(v(s.look||s.el));e&&e.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('#g-next')?.focus({preventScroll:true})});
+  on('g-next',()=>{if(last){reset();this.i=0}else this.i++;this.draw();this.see()});on('g-back',()=>{this.i--;this.draw();this.see()});on('g-min',()=>{this.min=!this.min;this.draw()})},
+ see(){const s=this.steps[this.i],e=$(typeof s.el==='function'?s.el():s.el);e&&e.scrollIntoView({block:'center',behavior:'auto'})}};
+const picker=(sets,cur,go)=>{const p=$('#pick');redraw(p,'Show it for '+Object.keys(sets).map(k=>`<button id="p-${k}" aria-pressed="${k===cur}">${esc(sets[k].kind)}</button>`).join(''));for(const k in sets)$('#p-'+k).onclick=()=>go(k)};
+</script>
+<script>
+const DN=['Monday','Tuesday','Wednesday','Thursday'];
+const P={ma:['Maren Oduya-Falk','#ffe2c9','#8a4a12'],jo:['Joanna Prewitt','#d8e8ff','#22508f'],jn:['Jonas Whitlock-Reyes','#dcf2df','#22633a'],si:['Silas Amundsen','#fbdcea','#8f2a5d'],be:['Bea Tran-Holloway','#e6dffb','#523a9c']};
+const IC={chat:'<path d="M5.5 2v12M10.5 2v12M2 5.5h12M2 10.5h12"/>',mail:'<rect x="1.8" y="3.5" width="12.4" height="9" rx="1.8"/><path d="m2.5 4.8 5.5 4 5.5-4"/>',meet:'<rect x="6" y="1.8" width="4" height="7.6" rx="2"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.2"/>'};
+const icon=a=>`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">${IC[a]}</svg>`;
+/* What came in after each day's board: id, app, place, time, who, words, what the board did. A null text is private. */
+const EV=[[
+ ['a1','chat','#harbor-gala','9:12 AM','Silas','The florist can hold the white ranunculus until Wednesday noon. After that they go to another client.','New line for Maren'],
+ ['a2','meet','Morning stand-up','10:02 AM','Maren','Load-in for Harbor Gala is Thursday at seven.','Replaced by a later message'],
+ ['a3','meet','Morning stand-up','10:06 AM','Maren','Jo is going to call the rental company about the extra chairs.','Two people could be Jo. Asked you'],
+ ['a4','mail','Harbor venue','11:40 AM','Venue office','The signed floor plan is attached.','Closed the floor plan line'],
+ ['a5','chat','#general','12:15 PM','','','Private. Kept off the board',1],
+ ['a6','chat','#general','12:31 PM','Bea','Tacos or noodles today?','Skipped. No work in it',1],
+ ['a7','mail','Winter Market client','1:55 PM','Client','Could we see two stall layouts by Thursday?','New promise for Joanna'],
+ ['a8','chat','#harbor-gala','2:40 PM','Bea','The venue moved our load-in to 6 AM Thursday.','Changed the load-in time']],[
+ ['b1','chat','#harbor-gala','9:30 AM','Maren','Flowers are approved and the order is in.','Closed the flower line'],
+ ['b2','meet','Morning stand-up','10:04 AM','Silas','The lighting crew is still waiting on the venue’s power map.','Marked Silas as blocked'],
+ ['b3','meet','Morning stand-up','10:09 AM','Joanna','Stall layout one is done. I’ll finish two tomorrow.','Updated Joanna’s line'],
+ ['b4','mail','Rental company','12:20 PM','Rental desk','Your 40 chairs are confirmed for Thursday, 5:30 AM delivery.','Closed the chairs line'],
+ ['b5','chat','#founders-dinner','3:05 PM','Bea','The guest count went from 60 to 72.','Changed the guest count'],
+ ['b6','mail','Shared inbox','3:22 PM','','','Private. Kept off the board',1]],[
+ ['c1','mail','Harbor venue','8:50 AM','Venue office','Here is the power map you asked for.','Cleared the block'],
+ ['c2','meet','Morning stand-up','10:03 AM','Silas','I’ll walk the lighting plan with the crew at load-in.','Updated Silas’s line'],
+ ['c3','mail','Winter Market client','1:10 PM','Client','Layout two is the one. What would it cost?','Closed one line, opened the next'],
+ ['c4','chat','#founders-dinner','2:18 PM','Bea','The caterer needs our menu choice by Friday.','New line for Maren'],
+ ['c5','meet','Production check-in','3:00 PM','Jonas','The Lantern Walk permit can wait until January.','Moved to the parking lot']]];
+/* Lines: id, place, then the wording for each day: [text, tag, source ids]. x marks a finished line for that day. */
+const L=[
+ ['flow','ma',{0:['Pick the flowers for Harbor Gala'],1:['Approve the flower order before Wednesday noon','Watch',['a1']],2:['Approve the flower order','x',['b1']]}],
+ ['menu','ma',{3:['Choose the Founders Dinner menu by Friday','Promised',['c4']]}],
+ ['floor','be',{0:['Get the Harbor Gala floor plan signed','Blocked'],1:['Get the Harbor Gala floor plan signed','x',['a4']]}],
+ ['seat','be',{0:['Draft the Founders Dinner seating for 60'],1:['Draft the Founders Dinner seating for 60'],2:['Redo the Founders Dinner seating for 72','',['b5']],3:['Redo the Founders Dinner seating for 72']}],
+ ['light','si',{0:['Finish the Harbor Gala lighting plan'],1:['Finish the Harbor Gala lighting plan'],2:['Finish the lighting plan. Waiting on the venue’s power map','Blocked',['b2']],3:['Walk the lighting plan with the crew at load-in','',['c1','c2']]}],
+ ['stall','jo',{0:['Sketch stalls for Winter Market'],1:['Send two stall layouts to the Winter Market client by Thursday','Promised',['a7']],2:['Layout one is done. Send both to the client by Thursday','Promised',['b3']],3:['Send two stall layouts to the Winter Market client','x',['c3']]}],
+ ['price','jo',{3:['Price stall layout two for the Winter Market client','Promised',['c3']]}],
+ ['chair','?',{1:['Call the rental company about 40 extra chairs','Who is Jo?',['a3']],2:['Call the rental company about 40 extra chairs','x',['b4']]}],
+ ['permit','jn',{0:['Ask the city about the Lantern Walk permit'],1:['Ask the city about the Lantern Walk permit'],2:['Ask the city about the Lantern Walk permit']}],
+ ['truck','jn',{0:['Book the truck for Harbor Gala'],1:['Tell the truck driver about the 6 AM load-in','',['a8']],2:['Tell the truck driver about the 6 AM load-in'],3:['Meet the truck at 5:45 AM']}],
+ ['load','known',{0:['Harbor Gala load-in is Thursday, 7 AM'],1:['Harbor Gala load-in is Thursday, 6 AM','',['a8','a2']],2:['Harbor Gala load-in is Thursday, 6 AM. Chairs arrive at 5:30','',['b4']],3:['Harbor Gala load-in is Thursday, 6 AM. Chairs arrive at 5:30']}],
+ ['count','known',{0:['Founders Dinner is set for 60 guests'],1:['Founders Dinner is set for 60 guests'],2:['Founders Dinner is set for 72 guests','',['b5']],3:['Founders Dinner is set for 72 guests']}],
+ ['wreath','park',{0:['Try reusable frames for the entry arch'],1:['Try reusable frames for the entry arch'],2:['Try reusable frames for the entry arch'],3:['Try reusable frames for the entry arch']}],
+ ['permit2','park',{3:['Lantern Walk permit. Pick it up again in January','',['c5']]}]];
+
+/* Everyday messages around the ones that matter: channel, day, time, who, words */
+const FILL=[['harbor-gala',0,'9:05 AM','be','Morning! The venue has our final layout.'],['harbor-gala',1,'1:15 PM','jn','Truck is booked for Thursday.'],['harbor-gala',2,'11:20 AM','ma','Two days out. Looking good.'],['winter-market',0,'11:05 AM','jo','Sketching stalls this afternoon.'],['winter-market',1,'2:30 PM','jo','Layout one is in the shared folder.'],['winter-market',2,'1:25 PM','jo','They picked layout two!'],['founders-dinner',0,'1:20 PM','be','Seating draft is at 60 for now.'],['founders-dinner',2,'2:40 PM','ma','I’ll look at menus tonight.'],['general',1,'8:58 AM','jn','Coffee machine is fixed.'],['general',2,'9:01 AM','si','Bless you, Jonas.'],['daily-board',0,'8:55 AM','ma','Board is up in the canvas. See everyone at ten.']];
+const CH=['daily-board','general','harbor-gala','winter-market','founders-dinner','shared-inbox'];
+let S,T=[];
+const stop=()=>{T.forEach(clearTimeout);T=[]};
+const reset=()=>{stop();S={d:0,v:0,run:-1,open:null,jo:null,ch:'daily-board',tab:'canvas',notes:[[],[],[],[]],msg:null,sent:[],week:false,seen:{},hit:null,nav:false,say:{}};draw()};
+const byName=n=>Object.keys(P).find(k=>P[k][0].startsWith(n));
+const pic=k=>`<span class="av" style="background:${P[k][1]};color:${P[k][2]}">${P[k][0][0]}</span>`;
+const fst=k=>P[k][0].split(' ')[0];
+const src=id=>EV.flat().find(e=>e[0]===id);
+const place=e=>e[1]==='mail'?'shared-inbox':e[1]==='meet'?'meetings':e[2].slice(1);
+const lab=c=>c==='meetings'?'Meeting Notes':'#'+c;
+const own=l=>l[0]==='chair'?(S.jo||'?'):l[1];
+const face=e=>!e[5]?`<span class="pic pv">${icon(e[1])}</span>`:e[1]==='chat'?pic(byName(e[4])):`<span class="pic ${e[1]}">${icon(e[1])}</span>`;
+const who=e=>!e[5]?'Private message':e[1]==='chat'?P[byName(e[4])][0]:e[1]==='mail'?e[4]:`${e[4]}, in the ${e[2].toLowerCase()}`;
+const tally=v=>{let n=0,c=0,x=0;L.forEach(l=>{const a=l[2][v],b=l[2][v-1];if(!a||!a[2])return;if(a[1]==='x')x++;else if(b)c++;else n++});return[n,c,x]};
+const words=v=>{const[n,c,x]=tally(v);return`${n} new, ${c} changed, ${x} finished`};
+const note=v=>`Good morning. The ${DN[v]} board is ready in the canvas.\n\n${words(v)}.\n${L.filter(l=>l[2][v]&&['Promised','Blocked','Watch'].includes(l[2][v][1])).slice(0,3).map(l=>`${own(l)==='?'?'Unassigned':'@'+fst(own(l))}: ${l[2][v][0]}`).join('\n')}\n\nPlease read your own lines and fix anything that is off.`;
+const quote=(e,old)=>`<div class="q1">${e[1]==='chat'?pic(byName(e[4])):`<span class="av pic ${e[1]}">${icon(e[1])}</span>`}<div><b>${esc(who(e))}</b> <small>${e[3]}</small><br><span class="${old?'old':''}">${esc(e[5])}</span><br><button class="lnk" data-go="${e[0]}">View in ${lab(place(e))}</button></div></div>`;
+function line(l,k){const v=S.v,a=l[2][v];if(!a)return'';const[t,g,s]=a,id=l[0],o=S.open===id,n=!!s&&v>0,held=id==='chair'&&g==='Who is Jo?',gt=held&&S.jo?'':g,todo=P[l[1]]||id==='chair';
+ const tag=gt==='x'?'<span class="tg n">Finished</span>':gt?`<span class="tg ${{Promised:'p',Blocked:'b',Watch:'w'}[gt]||'w'}">${gt}</span>`:n?`<span class="tg n">${l[2][v-1]?'Changed':'New'}</span>`:'';
+ return`<button class="ln ${n?'nw':''} ${g==='x'?'gn':''}" style="--k:${k}" id="l-${id}" aria-expanded="${o}">${todo?`<span class="bx" aria-hidden="true">${g==='x'?'✓':''}</span>`:'<span class="dot" aria-hidden="true">•</span>'}<span class="tx">${esc(t)}</span>${tag}</button>${o?`<div class="src" id="src">${s?s.map((x,i)=>quote(src(x),id==='load'&&v===1&&i)).join(''):'<p class="mu">Still open, so it rolls forward until something closes it.</p>'}
+ ${id==='load'&&v===1?'<p><b>Why it says 6 AM:</b> a later message wins over what was said in the meeting.</p>':''}
+ ${held?(S.jo?`<p>You said ${P[S.jo][0]}. The board will remember.</p>`:`<p><b>Who is Jo?</b></p><div class="pk"><button class="btn q" id="jo-jo">Joanna Prewitt</button><button class="btn q" id="jo-jn">Jonas Whitlock-Reyes</button></div>`):''}</div>`:''}`}
+function canvas(){const v=S.v;let k=0;const grp=w=>L.filter(l=>own(l)===w).map(l=>line(l,k+=l[2][v]&&l[2][v][2]?1:0)).join('');
+ const un=grp('?'),nt=v?S.notes[v-1]:[];
+ return`<div class="cv" id="cv"><h2>${DN[v]} team board</h2><p class="mu" style="margin-top:4px">${v?`Rewritten ${DN[v-1]} at 4:00 PM. ${words(v)}.`:'Read it at the 10 o’clock stand-up. Ten minutes, today only.'}</p>
+ <div class="drop"><b>🆕 Since the last stand-up</b>${S.notes[v].map(n=>`<li>${esc(n)}</li>`).join('')}${v===S.d&&v<3?`<form id="nf"><label class="sr" for="ni">Add a note for the next board</label><input id="ni" placeholder="Add a note for the next board" maxlength="120" autocomplete="off"><button class="btn q" id="nb">Add</button></form>`:S.notes[v].length?'':'<p class="mu">Nothing added by hand.</p>'}</div>
+ <h3>🗣️ Talk through today</h3>${un?`<h4><span class="men ask">Needs an owner</span></h4>${un}`:''}${Object.keys(P).map(p=>{const h=grp(p);return h?`<h4><span class="men">@${P[p][0]}</span></h4>${h}`:''}).join('')}
+ <h3>📌 Known this week</h3>${grp('known')}${nt.map(n=>`<div class="ln nw"><span class="dot">•</span><span class="tx">${esc(n)}</span><span class="tg n">Team note</span></div>`).join('')}<h3>🅿️ Parking lot</h3>${grp('park')}</div>`}
+const mins=t=>{const[,h,m,p]=t.match(/(\d+):(\d+) (.)/);return(h%12+(p==='P'?12:0))*60+ +m};
+const verdict=e=>`<span class="re ${e[7]||/^Repl/.test(e[6])?'no':''}">${e[7]||/^Repl/.test(e[6])?'':/^Two/.test(e[6])?'❓ ':'✅ '}${esc(e[6])}</span>`;
+function chat(c){let h='';const top=Math.min(S.d,2);
+ for(let i=0;i<=3;i++){const rows=[];if(i<=top)EV[i].filter(e=>place(e)===c).forEach(e=>rows.push([mins(e[3]),`<div class="m ${S.hit===e[0]?'hit':''}" id="m-${e[0]}">${face(e)}<div><b>${esc(who(e))}</b>${e[1]==='chat'||!e[5]?'':` <span class="app">${e[1]==='mail'?'EMAIL':'TRANSCRIPT'}</span>`}<small>${e[3]}</small><br>${e[5]?(e[1]==='chat'?esc(e[5]):`<div class="att">${esc(e[5])}</div>`):'<span class="hid"></span><span class="hid"></span>'}${i<S.d?`${e[1]==='chat'&&e[5]?'<br>':''}${verdict(e)}`:''}</div></div>`]));
+  if(i<=top)FILL.filter(f=>f[0]===c&&f[1]===i).forEach(f=>rows.push([mins(f[2]),`<div class="m">${pic(f[3])}<div><b>${P[f[3]][0]}</b><small>${f[2]}</small><br>${esc(f[4])}</div></div>`]));
+  (S.say[c]||[]).concat(c==='daily-board'?S.sent:[]).filter(x=>x[0]===i).forEach((x,n)=>rows.push([2000+n,`<div class="m">${pic('ma')}<div><b>Maren Oduya-Falk</b><small>4:05 PM</small><br>${esc(x[1]).replace(/\n/g,'<br>').replace(/@(\w+)/g,'<span class="men">@$1</span>')}</div></div>`]));
+  if(rows.length)h+=`<div class="dv"><span>${DN[i]}</span></div>`+rows.sort((a,b)=>a[0]-b[0]).map(r=>r[1]).join('')}
+ return h}
+function compose(c){if(c==='meetings')return'<div></div>';const dr=c==='daily-board'&&S.msg!=null;return`<div class="cp"><div class="fm" aria-hidden="true"><span>B</span><i>I</i><s>S</s><span>🔗</span><span>•</span></div><label class="sr" for="mt">Message</label><textarea id="mt" class="${dr?'dr':''}" rows="1" placeholder="Message #${c}">${dr?esc(S.msg):''}</textarea><div class="g"><span class="mu">${dr?'Written for you. A person sends it.':''}</span><button class="btn" id="ms" ${dr?'':'disabled'}>Send</button></div></div>`}
+function reader(){const r=S.run,on=r>=0,d=on?S.d:Math.max(0,S.v-1),E=EV[Math.min(d,2)],past=!on&&S.v>0,n=a=>E.filter(e=>e[1]===a).length;
+ return`<div class="rd" id="rd"><div class="rh"><h2>Board Builder <span class="app">APP</span></h2><p class="mu">${past?`What it read on ${DN[d]}`:on?'Reading everything since this morning…':`Runs at 4:00 PM. ${E.length} new things to read`}</p><div class="cnt"><span>${n('chat')} Slack</span><span>${n('mail')} email</span><span>${n('meet')} meeting</span></div></div>
+ ${E.map((e,i)=>{const dn=past||on&&i<r,go=on&&i===r;return`<div class="ev ${dn?'':go?'go':'wait'}">${face(e)}<div><b>${esc(who(e))}</b><small>${e[3]}</small><br>${e[5]?esc(e[5]):'<span class="hid"></span><span class="hid"></span>'}${e[5]?'<br>':''}${dn?verdict(e)+'<br>':''}<button class="lnk" data-go="${e[0]}">${lab(place(e))}</button></div></div>`}).join('')}</div>`}
+const RI={Home:'<path d="M3 9.5 10 4l7 5.5V16a1 1 0 0 1-1 1h-3.500v-4.500h-5V17H4a1 1 0 0 1-1-1Z"/>',DMs:'<path d="M3 5h11v8H8l-3 3v-3H3Z"/><path d="M16.500 8v8l-2.500-2H9.500"/>',Activity:'<path d="M5.500 13V9a4.500 4.500 0 0 1 9 0v4l1.500 2H4ZM8.500 17h3"/>',Files:'<path d="M5 3h7l3 3v11H5ZM8 9h4M8 12h4"/>'};
+function draw(){const busy=S.run>=0,end=S.d===3,c=S.ch,bd=c==='daily-board',cv=bd&&S.tab==='canvas',pend=new Set(S.d<3?EV[S.d].map(place):[]),un=x=>pend.has(x)&&!S.seen[x+S.d]&&x!==c;
+ const y=$('.sc')?.scrollTop,yk=draw.k,key=c+S.tab+S.v;draw.k=key;
+ $('#app').classList.toggle('navon',S.nav);
+ const cb=(x,ic,t)=>`<button data-ch="${x}" class="${un(x)?'un':''}" ${c===x?'aria-current="page"':''}><u>${ic}</u>${t}${un(x)&&x==='harbor-gala'?`<em>${EV[S.d].filter(e=>place(e)===x).length}</em>`:''}</button>`;
+ redraw($('#app'),`<div class="tp" aria-hidden="true"><div><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.600"><circle cx="6" cy="6" r="4"/><path d="m9 9 3.500 3.500"/></svg>Search Paper Lantern Events</div></div>
+ <div class="ra" aria-hidden="true"><div class="ws">P</div>${Object.keys(RI).map((k,i)=>`<span class="${i?'':'on'}"><i><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round">${RI[k]}</svg></i>${k}</span>`).join('')}</div>
+ <nav class="sd" aria-label="Channels"><strong>Paper Lantern Events</strong><p>Channels</p>${CH.map(x=>cb(x,'#',x)).join('')}<p>Direct messages</p>${['ma','jo','jn','si','be'].map(k=>`<button data-dm="1" disabled style="cursor:default">${pic(k)}${P[k][0]}</button>`).join('')}<p>Apps</p>${cb('meetings',icon('meet'),'Meeting Notes')}</nav>
+ <div class="mid"><div class="hd"><div class="h"><button class="bk" id="bk" aria-label="All channels">‹</button><h1>${c==='meetings'?'Meeting Notes':'# '+c}</h1>${c==='meetings'?'':`<span class="fp" aria-hidden="true">${pic('ma')}${pic('jo')}${pic('si')}<span>5</span></span>`}</div><div class="tb" role="tablist"><button role="tab" id="t-chat" aria-selected="${!cv}">Messages</button>${bd?`<button role="tab" id="t-canvas" aria-selected="${cv}"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.500" aria-hidden="true"><path d="M2 2h10v7l-3 3H2ZM4.500 5.500h5M4.500 8h3"/></svg>Team board</button>`:''}</div></div>
+ ${bd?`<div class="bar"><div class="dy" role="group" aria-label="Board for">${DN.map((n,i)=>`<button id="d-${i}" aria-pressed="${i===S.v}" ${i>S.d||busy?'disabled':''}>${n.slice(0,3)}</button>`).join('')}</div><div class="acts">${S.d&&cv?`<button class="btn q" id="share" ${busy?'disabled':''}>Share it</button>`:''}<button class="btn" id="run" ${end?'disabled':''}>${busy?'Reading…':end?'Next update is Monday':`Run ${DN[S.d]}’s 4 PM update`}</button></div></div>`:'<div></div>'}
+ <div class="sc">${cv?canvas():chat(c)}</div>${cv?'':compose(c)}</div><div class="rside">${reader()}</div>`);
+ if(yk===key&&y)$('.sc').scrollTop=y;
+ const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+ $$('[data-ch]').forEach(b=>b.onclick=()=>goCh(b.dataset.ch));on('bk',()=>{S.nav=true;draw()});links();
+ on('t-chat',()=>{S.tab='chat';draw()});on('t-canvas',()=>{S.tab='canvas';draw();quiet()});on('run',()=>run());
+ on('share',()=>{S.msg=note(S.v);S.tab='chat';draw();$('.sc').scrollTop=1e5});
+ const mt=$('#mt');if(mt)mt.oninput=()=>{if(S.msg!=null&&bd)S.msg=mt.value;$('#ms').disabled=!mt.value.trim()};
+ on('ms',()=>{const t=mt.value.trim();if(!t)return;if(bd)S.sent.push([Math.min(S.d,3),t]);else(S.say[c]=S.say[c]||[]).push([Math.min(S.d,2),t]);S.msg=null;mt.value='';draw();$('.sc').scrollTop=1e5});
+ DN.forEach((_,i)=>on('d-'+i,()=>{S.v=i;S.tab='canvas';S.open=null;draw()}));$$('button.ln').forEach(b=>b.onclick=()=>{const i=b.id.slice(2);S.open=S.open===i?null:i;draw();quiet();Guide.draw()});
+ on('jo-jo',()=>pick('jo'));on('jo-jn',()=>pick('jn'));
+ const f=$('#nf');if(f)f.onsubmit=e=>{e.preventDefault();const t=$('#ni').value.trim();if(t){S.notes[S.v].push(t);draw();quiet();$('#ni').focus()}};}
+const links=()=>$$('[data-go]').forEach(b=>b.onclick=()=>{const e=src(b.dataset.go);S.hit=e[0];goCh(place(e),1);$('#m-'+e[0])?.scrollIntoView({block:'center'})});
+const goCh=(c,k)=>{S.seen[c+S.d]=1;S.ch=c;S.nav=false;if(!k)S.hit=null;S.tab=c==='daily-board'?'canvas':'chat';draw();quiet();Guide.draw()};
+const home=()=>{S.ch='daily-board';S.tab='canvas';S.nav=false;S.hit=null};
+/* Stops the rewrite animation from replaying on small redraws. */
+const quiet=()=>$$('.nw').forEach(e=>e.style.animation='none');
+const pick=k=>{S.jo=k;draw();quiet();Guide.draw()};
+function land(){stop();S.run=-1;S.d++;S.v=S.d;S.open=null;home();draw();if(S.week&&S.d<3){T.push(setTimeout(()=>run(),1300))}else S.week=false;Guide.draw()}
+function run(){if(S.d>2)return;home();if(S.run>=0){land();return}stop();S.v=S.d;S.open=null;S.run=0;const n=EV[S.d].length;draw();quiet();
+ for(let i=1;i<=n;i++)T.push(setTimeout(()=>{S.run=i;const r=$('#rd');if(r){const p=r.parentNode;p.innerHTML=reader();links();const g=$('#rd .go');if(g&&innerWidth>980)$('#rd').scrollTop=g.offsetTop-260}},i*(S.week?260:480)));T.push(setTimeout(land,(n+1)*(S.week?260:480)))}
+const go=v=>{while(S.d<v){S.run=0;const w=S.week;S.week=false;land();S.week=w}home();S.v=v;draw();quiet()};
+reset();
+Guide.start([
+ {t:'Watch the board rewrite itself',b:'It’s 4 PM on Monday. The channels, the shared inbox and the morning meeting hold eight new things. Run the update.',el:'#run',look:'#rd',show(){run()},done:()=>S.d>=1,r:'Tuesday’s board is written. The private message and the lunch order stayed off it.'},
+ {t:'See where a line came from',b:'The meeting said load-in was 7 AM, and the board says 6. Open that line to see why.',el:()=>S.ch==='daily-board'?'#l-load':'[data-ch=daily-board]',look:'#l-load',show(){go(Math.max(1,S.d));S.v=1;S.open='load';draw();quiet();Guide.draw()},done:()=>S.v===1&&S.open==='load',r:'Bea’s later message moved it. Press “View in #harbor-gala” to see the original.'},
+ {t:'Settle a name it wasn’t sure of',b:'Someone said “Jo” in the meeting, and two people could be Jo. Choose one.',el:()=>S.open==='chair'?'#src':'#l-chair',look:'#l-chair',show(){go(Math.max(1,S.d));S.v=1;S.open='chair';S.jo='jo';draw();quiet();Guide.draw()},done:()=>!!S.jo,r:()=>`The chairs belong to ${P[S.jo][0].split(' ')[0]} now, and the board will remember who Jo is.`},
+ {t:'Play the rest of the week',b:'Run the next two updates and watch lines close and new ones open.',el:'#run',look:'.bar',show(){if(S.week){go(3);S.week=false;stop();Guide.draw();return}S.week=true;run()},done:()=>S.d>=3,r:'Three updates, and the team had a current board every morning. Click a day to look back.'}]);
+</script>
+</body></html>
